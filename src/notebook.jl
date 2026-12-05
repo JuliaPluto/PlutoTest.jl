@@ -1317,12 +1317,35 @@ pt-dot.floating.bottom {
 }
 
 
+/* Pass and fail differ in shape and symbol, not only in color (WCAG 1.4.1). */
 .fail > pt-dot {
 	background: #f75d5d;
-
+	border-radius: 2px;
 }
 .pass > pt-dot {
 	background: #56a038;
+}
+.fail > pt-dot::after,
+.pass > pt-dot::after {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font: bold .75em/1 system-ui, sans-serif;
+	color: white;
+}
+@media (prefers-color-scheme: dark) {
+	.fail > pt-dot::after,
+	.pass > pt-dot::after {
+		color: black;
+	}
+}
+.fail > pt-dot::after {
+	content: "\\2715";
+}
+.pass > pt-dot::after {
+	content: "\\2713";
 }
 
 @keyframes fadeout {
@@ -1352,12 +1375,12 @@ pt-dot.floating.bottom {
 
 
 .pluto-test.pass {
-	color: rgba(0, 0, 0, 0.5);
+	color: rgba(0, 0, 0, 0.65);
 }
 
 @media (prefers-color-scheme: dark) {
 	.pluto-test.pass {
-		color: rgba(200, 200, 200, 0.5);
+		color: rgba(200, 200, 200, 0.7);
 	}
 }
 
@@ -1452,7 +1475,7 @@ function frames(fs::Vector; startframe::Union{Nothing,Int}=nothing)
 		</p-frames>
 		
 		<p-frame-controls>
-			<img src="https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/time-outline.svg" style="width: 1em; height: 1em; transform: scale(-1,1); opacity: .5; margin-left: 2em;">
+			<img src="https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/time-outline.svg" style="width: 1em; height: 1em; transform: scale(-1,1); opacity: .5; margin-left: 2em;" alt="">
 			<input class="timescrub" style="filter: hue-rotate(149deg) grayscale(.9);" type=range min=1 max=$(l) value=$(startframe)>
 		</p-frame-controls>
 		
@@ -1562,6 +1585,9 @@ begin
 			infix ? "infix-operator" : "prefix-operator",
 		]
 		
+		# Text alternative for the colored status marker (WCAG 1.1.1).
+		status_label = isa(call,Pass) ? "Test passed" : "Test failed"
+		
 		result = @htl("""
 		
 		<div class=$(classes)>
@@ -1642,9 +1668,9 @@ begin
 			}
 			
 			</script>
-			<pt-dot></pt-dot>
-			<pt-dot class="floating top"></pt-dot>
-			<pt-dot class="floating bottom"></pt-dot>
+			<pt-dot role="img" aria-label=$(status_label)></pt-dot>
+			<pt-dot class="floating top" aria-hidden="true"></pt-dot>
+			<pt-dot class="floating bottom" aria-hidden="true"></pt-dot>
 		
 			$(frames(
 				SlottedDisplay.( call.steps);
